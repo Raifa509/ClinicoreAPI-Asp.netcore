@@ -1,0 +1,8 @@
+Authentication 
+
+1.ADMIN  creates a staff account
+2.Admin enters full name,username, role, temp password
+3.Backend creates the account ,save details, hash the password,sets MustchangePassword=true,account active
+4.Force the staff to change the password at first login
+5.After password change , staff can access the features,
+6.Staff can change the password from profile

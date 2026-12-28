@@ -1,0 +1,47 @@
+
+# Build output
+bin/
+obj/
+
+# Visual Studio files
+.vs/
+*.user
+*.suo
+*.cache
+
+# Visual Studio Code
+.vscode/
+
+# Rider
+.idea/
+
+# Build artifacts
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+# Logs
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# NuGet packages
+*.nupkg
+*.snupkg
+
+# Publish output
+publish/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# User-specific settings
+*.rsuser
+
+# Temporary files
+*.tmp
+*.temp
