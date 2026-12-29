@@ -3,6 +3,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using ClinicoreApi.Models;
+using ClinicoreAPI.DTOs.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -137,7 +138,71 @@ public class AuthController : ControllerBase
         });
     }
 
-   
+    [HttpPost("change-password")]
+    [Authorize]
+    public async Task<IActionResult> ChangePassword(ChangePasswordDto dto)
+    {
+        // get the logged-in user's id from jwt
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized(new { message = "Invalid Token" });
+        }
+
+        // find the user
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null)
+            return NotFound(new { message = "User not found." });
+
+        if (!user.IsActive)
+            return Unauthorized(new { message = "Your account is inactive." });
+
+        if (dto.NewPassword != dto.ConfirmPassword)
+        {
+            return BadRequest(new
+            {
+                message = "New passwords do not match."
+            });
+        }
+
+        if (dto.NewPassword == dto.CurrentPassword)
+        {
+            return BadRequest(new
+            {
+                message = "New password must be different from current password."
+            });
+        }
+
+        var result = await _userManager.ChangePasswordAsync(
+            user,
+            dto.CurrentPassword,
+            dto.NewPassword
+        );
+
+        if (!result.Succeeded)
+        {
+            return BadRequest(new
+            {
+                errors = result.Errors.Select(e => e.Description)
+            });
+        }
+        user.MustChangePassword = false;
+        var updateResult = await _userManager.UpdateAsync(user);
+
+        if (!updateResult.Succeeded)
+        {
+            return StatusCode(500, new
+            {
+                errors = updateResult.Errors.Select(e => e.Description)
+            });
+        }
+
+        return Ok(new
+        {
+            message = "Password changed successfully."
+        });
+
+    }
 }
 
 
