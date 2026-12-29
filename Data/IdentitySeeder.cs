@@ -1,4 +1,3 @@
-
 using ClinicoreApi.Models;
 using Microsoft.AspNetCore.Identity;
 
@@ -15,6 +14,7 @@ public static class IdentitySeeder
 
         var userManager =
             services.GetRequiredService<UserManager<AppUser>>();
+
         string[] roles =
         {
             UserRoles.Admin,
@@ -22,6 +22,7 @@ public static class IdentitySeeder
             UserRoles.Receptionist
         };
 
+        // 1. Create roles if they don't exist
         foreach (var role in roles)
         {
             if (!await roleManager.RoleExistsAsync(role))
@@ -40,26 +41,30 @@ public static class IdentitySeeder
 
         // 2. Read initial Admin details
         var username = configuration["InitialAdmin:UserName"];
-        var fullName = configuration["InitialAdmin:FullName"];
+        var firstName = configuration["InitialAdmin:FirstName"];
+        var lastName = configuration["InitialAdmin:LastName"];
         var password = configuration["InitialAdmin:Password"];
 
         if (string.IsNullOrWhiteSpace(username) ||
-            string.IsNullOrWhiteSpace(fullName) ||
+            string.IsNullOrWhiteSpace(firstName) ||
+            string.IsNullOrWhiteSpace(lastName) ||
             string.IsNullOrWhiteSpace(password))
         {
             throw new InvalidOperationException(
                 "Initial Admin configuration is missing.");
         }
 
-        // 3. Check whether Admin already exists
+        // 3. Find existing Admin
         var admin = await userManager.FindByNameAsync(username);
 
         if (admin == null)
         {
+            // Create new Admin
             admin = new AppUser
             {
                 UserName = username,
-                FullName = fullName,
+                FirstName = firstName,
+                LastName = lastName,
                 IsActive = true,
                 MustChangePassword = false,
                 CreatedAt = DateTime.UtcNow
@@ -75,9 +80,40 @@ public static class IdentitySeeder
                         result.Errors.Select(e => e.Description)));
             }
         }
+        else
+        {
+            // Update existing Admin details
+            bool changed = false;
+
+            if (admin.FirstName != firstName)
+            {
+                admin.FirstName = firstName;
+                changed = true;
+            }
+
+            if (admin.LastName != lastName)
+            {
+                admin.LastName = lastName;
+                changed = true;
+            }
+
+            if (changed)
+            {
+                var updateResult =
+                    await userManager.UpdateAsync(admin);
+
+                if (!updateResult.Succeeded)
+                {
+                    throw new Exception(
+                        string.Join(", ",
+                            updateResult.Errors.Select(e => e.Description)));
+                }
+            }
+        }
 
         // 4. Assign Admin role if missing
-        if (!await userManager.IsInRoleAsync(admin, UserRoles.Admin))
+        if (!await userManager.IsInRoleAsync(
+            admin, UserRoles.Admin))
         {
             var result = await userManager.AddToRoleAsync(
                 admin, UserRoles.Admin);

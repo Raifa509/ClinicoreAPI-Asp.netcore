@@ -4,7 +4,8 @@ namespace ClinicoreApi.Models;
 
 public class AppUser : IdentityUser
 {
-    public string FullName { get; set; } = string.Empty;
+    public string FirstName { get; set; } = string.Empty;
+     public string LastName { get; set; } = string.Empty;
 
     public bool IsActive { get; set; } = true;
     public bool MustChangePassword{get;set;}=true;

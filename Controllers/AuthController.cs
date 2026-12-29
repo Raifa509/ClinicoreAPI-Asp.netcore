@@ -89,7 +89,8 @@ public class AuthController : ControllerBase
             message = "Login Successful.",
             token = jwtToken,
             userId = user.Id,
-            fullName = user.FullName,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
             userName = user.UserName,
             roles = role,
             mustChangePassword = user.MustChangePassword
@@ -108,33 +109,35 @@ public class AuthController : ControllerBase
             return Unauthorized("Invalid token");
         }
         //find user in db
-        var user=await _userManager.FindByIdAsync(userId);
-        if(user == null)
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null)
         {
             return NotFound("User not found");
         }
 
         // check if the account is active
-        if(!user.IsActive)
+        if (!user.IsActive)
         {
             return Unauthorized("Your account is inactive");
         }
         // get user roles
-        var roles=await _userManager.GetRolesAsync(user);
-        var userRole=roles.FirstOrDefault();
+        var roles = await _userManager.GetRolesAsync(user);
+        var userRole = roles.FirstOrDefault();
 
         return Ok(new
         {
-            userId=user.Id,
-            fullName=user.FullName,
-            userName=user.UserName,
-            role=userRole,
-            isActive=user.IsActive,
-            mustChangePassword=user.MustChangePassword,
-            lastLoginAt=user.LastLoginAt
+            userId = user.Id,
+            firstName = user.FirstName,
+            lastName = user.LastName,
+            userName = user.UserName,
+            role = userRole,
+            isActive = user.IsActive,
+            mustChangePassword = user.MustChangePassword,
+            lastLoginAt = user.LastLoginAt
         });
     }
 
+   
 }
 
 
